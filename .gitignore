@@ -9,3 +9,6 @@ build/
 venv/
 .env
 *.log
+node_modules/
+dist-web/
+src-tauri/target/

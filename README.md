@@ -3,7 +3,18 @@
 [![CI](https://github.com/jakubgrzywaczewski/ai-usage-gnome/actions/workflows/ci.yml/badge.svg)](https://github.com/jakubgrzywaczewski/ai-usage-gnome/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
-GNOME tray application for tracking Claude, Codex, and GitHub Copilot usage limits on Linux.
+Desktop tray application for tracking Claude, Codex, and GitHub Copilot usage limits on Windows
+and GNOME Linux.
+
+> [!NOTE]
+> Windows support is currently in preview. Run from source while the packaged installer and
+> code-signing pipeline are being prepared.
+
+> [!IMPORTANT]
+> The `rewrite/rust-tauri` branch contains the in-progress lightweight Rust/Tauri rewrite.
+> Its architecture and migration constraints are documented in
+> [`docs/architecture.md`](docs/architecture.md). The Python implementation remains in place
+> until the rewrite reaches provider and data-migration parity.
 
 ## Screenshots
 
@@ -15,17 +26,27 @@ GNOME tray application for tracking Claude, Codex, and GitHub Copilot usage limi
 
 ## Features
 
-- GNOME system tray icon showing consumed usage per provider (`AI Claude 18% Codex 28%`).
-- Tray menu lists each usage window with a progress bar; click a row or the panel item to open the full usage panel. Middle-clicking the tray icon opens it directly.
+- GNOME panel or Windows notification-area icon showing consumed usage per provider.
+- Tray menu lists each usage window; the full panel shows progress bars and reset times. Clicking or middle-clicking the tray icon opens it directly.
 - Claude tracking for 5-hour and 7-day usage windows.
 - Codex tracking for 5-hour, weekly, spark, and credit usage.
 - GitHub Copilot monthly quota tracking.
 - Configurable refresh cadence, visible providers, and language (English / Polish).
 - Desktop notifications for ahead/behind-schedule usage and early resets.
-- Credentials stored securely in GNOME Keyring via libsecret.
+- Credentials stored in GNOME Keyring on Linux and Windows Credential Manager on Windows.
 - Settings window with tabs for Accounts, Appearance, Notifications, Logs, and About.
 
 ## Requirements
+
+### Windows
+
+- Windows 10 or Windows 11
+- Python 3.10+
+
+The Qt frontend and Windows Credential Manager integration are installed automatically with the
+Python package.
+
+### Linux
 
 - Ubuntu 22.04+ (or any Linux with GNOME / AppIndicator support)
 - Python 3.10+
@@ -37,6 +58,15 @@ sudo apt install gir1.2-appindicator3-0.1 gir1.2-notify-0.7 \
 ```
 
 ## Install
+
+Using a virtual environment is recommended on both platforms:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -e .
+```
+
+On Linux:
 
 ```bash
 pip install -e .
@@ -53,6 +83,34 @@ Or directly:
 ```bash
 python -m ai_usage.main
 ```
+
+### Develop the Rust/Tauri rewrite
+
+Install Node.js, Rust, and the platform prerequisites from the Tauri documentation. On Windows,
+Visual Studio must include the **Desktop development with C++** workload. Import the repository's
+`.vsconfig` file in Visual Studio Installer to add it to an existing installation.
+
+```powershell
+npm install
+npm run build
+npm run tauri dev
+```
+
+The Tauri application starts without creating a WebView window. Click its notification-area icon
+to create and open the usage panel.
+
+### Build the Windows executable
+
+Install the build dependency and create an unpacked application directory:
+
+```powershell
+.venv\Scripts\python -m pip install -e ".[build]"
+.\tools\build_windows.ps1
+```
+
+The executable is written to `dist\AIUsage\AIUsage.exe`. The unpacked directory is intentional
+for the preview build; an installer and code signing will be added after the runtime is validated
+on clean Windows 10 and Windows 11 machines.
 
 ## Autostart (Ubuntu / GNOME)
 
@@ -95,7 +153,10 @@ toggles it).
 1. Open Settings > Accounts in the app.
 2. Click "Sign in to GitHub".
 3. Complete the device flow in your browser.
-4. The token is stored in GNOME Keyring.
+4. The token is stored in the operating system credential manager.
+
+On Windows, Codex and Claude credentials are detected below `%USERPROFILE%\.codex` and
+`%USERPROFILE%\.claude` unless their respective environment variables override those locations.
 
 ## Data Sources
 

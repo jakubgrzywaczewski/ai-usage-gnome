@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <title>AI Usage</title>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="app-header">
+        <div>
+          <p class="eyebrow">AI Usage</p>
+          <h1>Usage overview</h1>
+        </div>
+        <button id="refresh" type="button">Refresh</button>
+      </header>
+
+      <p id="status" class="status" role="status">Loading usage…</p>
+      <section id="providers" class="providers" aria-live="polite"></section>
+
+      <footer>
+        <span id="last-refresh">Not refreshed yet</span>
+      </footer>
+    </main>
+    <script type="module" src="/main.ts"></script>
+  </body>
+</html>

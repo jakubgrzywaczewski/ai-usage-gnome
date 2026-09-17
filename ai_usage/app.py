@@ -3,11 +3,6 @@ from __future__ import annotations
 import threading
 from datetime import datetime, timezone
 
-import gi
-
-gi.require_version("Gtk", "3.0")
-from gi.repository import GLib
-
 from ai_usage.domain.localization import Localizer
 from ai_usage.domain.models import (
     DisplayPreferences,
@@ -23,6 +18,7 @@ from ai_usage.domain.models import (
 from ai_usage.providers.claude_provider import ClaudeProvider
 from ai_usage.providers.codex_provider import CodexProvider
 from ai_usage.providers.copilot_provider import CopilotProvider
+from ai_usage.runtime import ApplicationRuntime, DirectRuntime
 from ai_usage.services.log_store import LogStore
 from ai_usage.services.notification_service import NotificationService
 from ai_usage.services.secret_store import SecretStore
@@ -31,7 +27,8 @@ from ai_usage.services.usage_store import UsageStore
 
 
 class AppEnvironment:
-    def __init__(self):
+    def __init__(self, runtime: ApplicationRuntime | None = None):
+        self.runtime = runtime or DirectRuntime()
         self.settings = SettingsStore()
         self.secret_store = SecretStore()
         self.usage_store = UsageStore()
@@ -50,7 +47,7 @@ class AppEnvironment:
         self._tray: object | None = None
         self._panel_window: object | None = None
         self._settings_window: object | None = None
-        self._refresh_timer_id: int | None = None
+        self._refresh_timer_id: object | None = None
 
         persisted = self.usage_store.load_snapshots()
         if persisted:
@@ -73,15 +70,12 @@ class AppEnvironment:
             items.append(MenuBarSummaryItem(provider=provider, remaining_fraction=fraction))
         return items
 
+    def attach_ui(self, tray: object, panel_window: object, settings_window: object) -> None:
+        self._tray = tray
+        self._panel_window = panel_window
+        self._settings_window = settings_window
+
     def start(self):
-        from ai_usage.tray import TrayIcon
-        from ai_usage.ui.panel_window import PanelWindow
-        from ai_usage.ui.settings_window import SettingsWindow
-
-        self._panel_window = PanelWindow(self)
-        self._settings_window = SettingsWindow(self)
-        self._tray = TrayIcon(self)
-
         self.log_store.append(category="app", message="Application started.")
         self._schedule_refresh_loop()
 
@@ -95,8 +89,7 @@ class AppEnvironment:
 
     def quit_app(self):
         self.log_store.append(category="app", message="Application terminated by user.")
-        from gi.repository import Gtk
-        Gtk.main_quit()
+        self.runtime.quit()
 
     def trigger_refresh(self):
         if self.is_refreshing:
@@ -158,23 +151,35 @@ class AppEnvironment:
         self.notification_service.process_refresh(previous_snapshots, updated, self.settings.preferences, now)
 
         self.is_refreshing = False
-        GLib.idle_add(self._notify_ui)
+        self.runtime.call_soon(self._notify_ui)
 
     def _notify_ui(self):
         if self._tray:
             self._tray.update()
-        if self._panel_window and self._panel_window.get_visible():
+        if self._panel_window and self._window_is_visible(self._panel_window):
             self._panel_window.refresh_ui()
+
+    @staticmethod
+    def _window_is_visible(window: object) -> bool:
+        if hasattr(window, "is_visible"):
+            return bool(window.is_visible())
+        if hasattr(window, "get_visible"):
+            return bool(window.get_visible())
+        if hasattr(window, "isVisible"):
+            return bool(window.isVisible())
+        return False
 
     def _schedule_refresh_loop(self):
         if self._refresh_timer_id:
-            GLib.source_remove(self._refresh_timer_id)
+            self.runtime.cancel(self._refresh_timer_id)
             self._refresh_timer_id = None
 
         self.trigger_refresh()
 
         interval_seconds = self.settings.preferences.refresh_interval_minutes * 60
-        self._refresh_timer_id = GLib.timeout_add_seconds(interval_seconds, self._on_refresh_timer)
+        self._refresh_timer_id = self.runtime.schedule_repeating(
+            interval_seconds, self._on_refresh_timer
+        )
 
         self.settings.on_change(self._on_settings_changed)
 
@@ -185,9 +190,11 @@ class AppEnvironment:
     def _on_settings_changed(self, old: DisplayPreferences, new: DisplayPreferences):
         if old.refresh_interval_minutes != new.refresh_interval_minutes:
             if self._refresh_timer_id:
-                GLib.source_remove(self._refresh_timer_id)
+                self.runtime.cancel(self._refresh_timer_id)
             interval_seconds = new.refresh_interval_minutes * 60
-            self._refresh_timer_id = GLib.timeout_add_seconds(interval_seconds, self._on_refresh_timer)
+            self._refresh_timer_id = self.runtime.schedule_repeating(
+                interval_seconds, self._on_refresh_timer
+            )
         self._notify_ui()
 
     @property
