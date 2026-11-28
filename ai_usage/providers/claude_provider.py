@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import enum
 import json
 import os
 from dataclasses import dataclass
@@ -20,7 +21,7 @@ from ai_usage.domain.models import (
 from ai_usage.services.log_store import LogStore
 
 USAGE_URL = "https://api.anthropic.com/api/oauth/usage"
-FALLBACK_USER_AGENT = "claude-code/2.1.0"
+USER_AGENT = "claude-code/2.1.332"
 
 
 @dataclass
@@ -45,15 +46,41 @@ class ClaudeOAuthCredentials:
         return datetime.now(timezone.utc) >= self.expires_at
 
 
+class ClaudeAuthReason(str, enum.Enum):
+    """Why Claude auth is unusable. Values are `L10nKey` values, localized at render time."""
+
+    NOT_FOUND = "claudeAuthNotFound"
+    NO_OAUTH = "claudeAuthNoOAuth"
+    NO_ACCESS_TOKEN = "claudeAuthNoAccessToken"
+    MISSING_SCOPE = "claudeAuthMissingScope"
+    EXPIRED = "claudeAuthExpired"
+    REJECTED = "claudeAuthRejected"
+
+
 class ClaudeAuthError(Exception):
-    pass
+    def __init__(self, reason: ClaudeAuthReason, message: str):
+        super().__init__(message)
+        self.reason = reason
 
 
 def _load_credentials() -> ClaudeOAuthCredentials:
     data = _load_from_file()
     if data is None:
-        raise ClaudeAuthError("Claude Code auth was not found. Run `claude` and refresh.")
+        raise ClaudeAuthError(ClaudeAuthReason.NOT_FOUND, "Claude Code auth was not found. Run `claude` and refresh.")
     return _parse_credentials(data)
+
+
+def _validate(creds: ClaudeOAuthCredentials) -> None:
+    if not creds.has_usage_scope:
+        raise ClaudeAuthError(ClaudeAuthReason.MISSING_SCOPE, "Claude Code auth is missing the scope needed for usage data.")
+    if creds.is_expired:
+        raise ClaudeAuthError(ClaudeAuthReason.EXPIRED, "Claude Code auth expired. Run `claude` again and refresh.")
+
+
+def _load_valid_credentials() -> ClaudeOAuthCredentials:
+    creds = _load_credentials()
+    _validate(creds)
+    return creds
 
 
 def _load_from_file() -> dict | None:
@@ -79,11 +106,11 @@ def _load_from_file() -> dict | None:
 def _parse_credentials(data: dict) -> ClaudeOAuthCredentials:
     oauth = data.get("claudeAiOauth")
     if oauth is None:
-        raise ClaudeAuthError("Claude Code auth is missing OAuth data. Run `claude` again.")
+        raise ClaudeAuthError(ClaudeAuthReason.NO_OAUTH, "Claude Code auth is missing OAuth data. Run `claude` again.")
 
     access_token = (oauth.get("accessToken") or "").strip()
     if not access_token:
-        raise ClaudeAuthError("Claude Code auth is missing an access token. Run `claude` again.")
+        raise ClaudeAuthError(ClaudeAuthReason.NO_ACCESS_TOKEN, "Claude Code auth is missing an access token. Run `claude` again.")
 
     expires_at_ms = oauth.get("expiresAt")
     expires_at = datetime.fromtimestamp(expires_at_ms / 1000, tz=timezone.utc) if expires_at_ms else None
@@ -130,7 +157,7 @@ def _parse_usage_metrics(data: dict, now: datetime) -> list[UsageMetric]:
             unit=MetricUnit.PERCENTAGE,
             reset_at_utc=_parse_reset_date(window.get("resets_at")),
             last_updated_at_utc=now,
-            detail_text=f"{int(remaining * 100)}% remaining" if remaining is not None else None,
+            detail_text=f"{round(remaining * 100)}% remaining" if remaining is not None else None,
         )
 
     weekly_window = data.get("seven_day") or data.get("seven_day_oauth_apps")
@@ -148,11 +175,14 @@ class ClaudeProvider:
         self._log_store = log_store
 
     def current_auth_state(self) -> ProviderAuthState:
+        return ProviderAuthState.SIGNED_OUT if self.current_auth_reason() else ProviderAuthState.CONFIGURED
+
+    def current_auth_reason(self) -> ClaudeAuthReason | None:
         try:
-            _load_credentials()
-            return ProviderAuthState.CONFIGURED
-        except ClaudeAuthError:
-            return ProviderAuthState.SIGNED_OUT
+            _load_valid_credentials()
+            return None
+        except ClaudeAuthError as e:
+            return e.reason
 
     def clear_auth(self) -> None:
         pass
@@ -164,27 +194,22 @@ class ClaudeProvider:
         ]
 
         try:
-            creds = _load_credentials()
-            if not creds.has_usage_scope:
-                raise ClaudeAuthError("Claude Code auth is missing the scope needed for usage data.")
-            if creds.is_expired:
-                raise ClaudeAuthError("Claude Code auth expired. Run `claude` again and refresh.")
+            creds = _load_valid_credentials()
 
             resp = requests.get(
                 USAGE_URL,
                 headers={
                     "Authorization": f"Bearer {creds.access_token}",
                     "Accept": "application/json",
-                    "Content-Type": "application/json",
                     "anthropic-beta": "oauth-2025-04-20",
-                    "User-Agent": FALLBACK_USER_AGENT,
+                    "User-Agent": USER_AGENT,
                 },
                 timeout=30,
             )
             self._log_store.append(category="claude", message=f"HTTP {resp.status_code} for {USAGE_URL}")
 
-            if resp.status_code == 401:
-                raise ClaudeAuthError("Claude Code auth is no longer valid. Run `claude` again and refresh.")
+            if resp.status_code in (401, 403):
+                raise ClaudeAuthError(ClaudeAuthReason.REJECTED, "Claude Code auth is no longer valid. Run `claude` again and refresh.")
             resp.raise_for_status()
 
             metrics = _parse_usage_metrics(resp.json(), now)
@@ -206,6 +231,7 @@ class ClaudeProvider:
                 auth_state=ProviderAuthState.SIGNED_OUT,
                 fetch_state=ProviderFetchState.MISSING_AUTH,
                 metrics=base_metrics,
+                auth_reason=e.reason.value,
                 source_description=self.source_description,
             )
         except Exception as e:

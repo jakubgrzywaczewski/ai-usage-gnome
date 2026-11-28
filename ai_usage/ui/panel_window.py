@@ -184,7 +184,14 @@ class PanelWindow(Gtk.Window):
         prov_box.pack_start(hdr, False, False, 0)
 
         if snapshot and snapshot.fetch_state == ProviderFetchState.MISSING_AUTH:
-            lbl = Gtk.Label(label=f"{loc.provider_display_name(provider)}: {loc.text(L10nKey.AUTHENTICATION_REQUIRED)}")
+            # A specific reason already names the provider; the generic fallback needs the prefix.
+            text = (
+                loc.auth_reason(snapshot.auth_reason)
+                if snapshot.auth_reason
+                else f"{loc.provider_display_name(provider)}: {loc.text(L10nKey.AUTHENTICATION_REQUIRED)}"
+            )
+            lbl = Gtk.Label(label=text)
+            lbl.set_line_wrap(True)
             lbl.set_xalign(0)
             lbl.get_style_context().add_class("dim-label")
             prov_box.pack_start(lbl, False, False, 0)

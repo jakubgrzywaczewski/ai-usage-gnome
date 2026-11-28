@@ -85,6 +85,11 @@ class SettingsWindow(Gtk.Window):
 
             if provider == ProviderID.CLAUDE:
                 if auth_state.value == "signedOut":
+                    reason = self._env.current_auth_reason(provider)
+                    if reason:
+                        reason_lbl = Gtk.Label(label=loc.auth_reason(reason), wrap=True, xalign=0)
+                        reason_lbl.get_style_context().add_class("error-label")
+                        inner.pack_start(reason_lbl, False, False, 0)
                     inner.pack_start(Gtk.Label(label=loc.text(L10nKey.CLAUDE_SESSION_HELP), wrap=True, xalign=0), False, False, 0)
                     btn = Gtk.Button(label=loc.text(L10nKey.REFRESH_NOW))
                     btn.connect("clicked", lambda _: self._env.trigger_refresh())

@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-11-28
+
+### Fixed
+- Claude: the panel and Settings now say *why* usage is not loading (no login found, no access
+  token, missing scope, expired, rejected by the server) instead of a generic "Authentication
+  required"; the reason is localized and follows the app language.
+- Claude: Settings › Accounts no longer reports an expired or scope-less token as connected.
+- Claude: the "% remaining" detail text rounds instead of truncating (34% used showed 65% left).
+
+### Changed
+- Claude: help text mentions `/login`; User-Agent updated to the current Claude Code version and
+  the unused `Content-Type` header dropped from the usage request. HTTP 403 is treated like 401.
+- Added a captured Claude usage payload (with the new `limits[]` / `spend` fields) as a test fixture.
+
 ## [0.5.0] - 2026-09-07
 
 ### Added

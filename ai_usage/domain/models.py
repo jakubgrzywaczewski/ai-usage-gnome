@@ -149,6 +149,8 @@ class ProviderSnapshot:
     metrics: list[UsageMetric] = field(default_factory=list)
     error_description: str | None = None
     source_description: str | None = None
+    # L10nKey value explaining MISSING_AUTH; localized at render time so it follows the app language.
+    auth_reason: str | None = None
 
     def metric(self, kind: UsageMetricKind) -> UsageMetric | None:
         return next((m for m in self.metrics if m.kind == kind), None)
@@ -162,6 +164,7 @@ class ProviderSnapshot:
             "metrics": [m.to_dict() for m in self.metrics],
             "error_description": self.error_description,
             "source_description": self.source_description,
+            "auth_reason": self.auth_reason,
         }
 
     @classmethod
@@ -174,6 +177,7 @@ class ProviderSnapshot:
             metrics=[UsageMetric.from_dict(m) for m in d.get("metrics", [])],
             error_description=d.get("error_description"),
             source_description=d.get("source_description"),
+            auth_reason=d.get("auth_reason"),
         )
 
 

@@ -110,6 +110,13 @@ class AppEnvironment:
             return self.claude_provider.current_auth_state()
         return self.copilot_provider.current_auth_state()
 
+    def current_auth_reason(self, provider: ProviderID) -> str | None:
+        """L10nKey value explaining why `provider` is signed out, when the provider reports one."""
+        if provider == ProviderID.CLAUDE:
+            reason = self.claude_provider.current_auth_reason()
+            return reason.value if reason else None
+        return None
+
     def clear_auth(self, provider: ProviderID):
         if provider == ProviderID.COPILOT:
             self.copilot_provider.clear_auth()
@@ -256,6 +263,7 @@ class AppEnvironment:
                 provider=ProviderID.CLAUDE,
                 auth_state=auth,
                 fetch_state=fetch,
+                auth_reason=self.current_auth_reason(provider),
                 metrics=[
                     UsageMetric(kind=UsageMetricKind.CLAUDE_FIVE_HOUR, last_updated_at_utc=now),
                     UsageMetric(kind=UsageMetricKind.CLAUDE_WEEKLY, last_updated_at_utc=now),
