@@ -72,6 +72,12 @@ class L10nKey(str, enum.Enum):
     CODEX_CLI_CONNECTED = "codexCliConnected"
     CLAUDE_SESSION_HELP = "claudeSessionHelp"
     CLAUDE_CLI_CONNECTED = "claudeCliConnected"
+    CLAUDE_AUTH_NOT_FOUND = "claudeAuthNotFound"
+    CLAUDE_AUTH_NO_OAUTH = "claudeAuthNoOAuth"
+    CLAUDE_AUTH_NO_ACCESS_TOKEN = "claudeAuthNoAccessToken"
+    CLAUDE_AUTH_MISSING_SCOPE = "claudeAuthMissingScope"
+    CLAUDE_AUTH_EXPIRED = "claudeAuthExpired"
+    CLAUDE_AUTH_REJECTED = "claudeAuthRejected"
     COPILOT_PAT_HELP = "copilotPatHelp"
     COPILOT_DEVICE_FLOW_WAITING = "copilotDeviceFlowWaiting"
     COPILOT_DEVICE_FLOW_CONNECTED = "copilotDeviceFlowConnected"
@@ -172,8 +178,14 @@ _ENGLISH: dict[L10nKey, str] = {
     L10nKey.ACCOUNTS_SECTION: "Accounts",
     L10nKey.CODEX_SESSION_HELP: "Codex uses the local Codex CLI login from ~/.codex/auth.json. Run `codex login` in Terminal, then refresh.",
     L10nKey.CODEX_CLI_CONNECTED: "Detected local Codex CLI auth. Sign out through the Codex CLI if you want to disconnect it.",
-    L10nKey.CLAUDE_SESSION_HELP: "Claude Code uses the local Claude Code login from ~/.claude/.credentials.json. Run `claude` in Terminal, then refresh.",
+    L10nKey.CLAUDE_SESSION_HELP: "Claude Code uses the local Claude Code login from ~/.claude/.credentials.json. Run `claude` in Terminal (use `/login` if it asks you to sign in), then refresh.",
     L10nKey.CLAUDE_CLI_CONNECTED: "Detected local Claude Code auth. Sign out through Claude Code if you want to disconnect it.",
+    L10nKey.CLAUDE_AUTH_NOT_FOUND: "No Claude Code login found. Run `claude` in Terminal and sign in.",
+    L10nKey.CLAUDE_AUTH_NO_OAUTH: "Claude Code login has no OAuth data. Run `claude` and use `/login`.",
+    L10nKey.CLAUDE_AUTH_NO_ACCESS_TOKEN: "Claude Code login has no access token. Run `claude` and use `/login`.",
+    L10nKey.CLAUDE_AUTH_MISSING_SCOPE: "Claude Code login lacks permission to read usage. Run `claude` and use `/login`.",
+    L10nKey.CLAUDE_AUTH_EXPIRED: "Claude Code login expired. Open `claude` to renew it, then refresh.",
+    L10nKey.CLAUDE_AUTH_REJECTED: "Claude Code login was rejected by the server. Run `claude` and use `/login`.",
     L10nKey.COPILOT_PAT_HELP: "GitHub Copilot signs in with GitHub device flow and loads usage from GitHub's Copilot API.",
     L10nKey.COPILOT_DEVICE_FLOW_WAITING: "Continue in your browser and enter this GitHub code: %s",
     L10nKey.COPILOT_DEVICE_FLOW_CONNECTED: "GitHub Copilot is connected.",
@@ -274,8 +286,14 @@ _POLISH: dict[L10nKey, str] = {
     L10nKey.ACCOUNTS_SECTION: "Konta",
     L10nKey.CODEX_SESSION_HELP: "Codex korzysta z lokalnego logowania CLI z ~/.codex/auth.json. Uruchom `codex login` w terminalu, a potem odśwież.",
     L10nKey.CODEX_CLI_CONNECTED: "Wykryto lokalne uwierzytelnienie Codex CLI. Wyloguj się z poziomu Codex CLI, jeśli chcesz je odłączyć.",
-    L10nKey.CLAUDE_SESSION_HELP: "Claude Code korzysta z lokalnego logowania z ~/.claude/.credentials.json. Uruchom `claude` w terminalu, a potem odśwież.",
+    L10nKey.CLAUDE_SESSION_HELP: "Claude Code korzysta z lokalnego logowania z ~/.claude/.credentials.json. Uruchom `claude` w terminalu (użyj `/login`, jeśli poprosi o zalogowanie), a potem odśwież.",
     L10nKey.CLAUDE_CLI_CONNECTED: "Wykryto lokalne uwierzytelnienie Claude Code. Wyloguj się z poziomu Claude Code, jeśli chcesz je odłączyć.",
+    L10nKey.CLAUDE_AUTH_NOT_FOUND: "Nie znaleziono logowania Claude Code. Uruchom `claude` w terminalu i zaloguj się.",
+    L10nKey.CLAUDE_AUTH_NO_OAUTH: "Logowanie Claude Code nie zawiera danych OAuth. Uruchom `claude` i użyj `/login`.",
+    L10nKey.CLAUDE_AUTH_NO_ACCESS_TOKEN: "Logowanie Claude Code nie ma tokenu dostępu. Uruchom `claude` i użyj `/login`.",
+    L10nKey.CLAUDE_AUTH_MISSING_SCOPE: "Logowanie Claude Code nie ma uprawnień do odczytu użycia. Uruchom `claude` i użyj `/login`.",
+    L10nKey.CLAUDE_AUTH_EXPIRED: "Logowanie Claude Code wygasło. Otwórz `claude`, aby je odnowić, a potem odśwież.",
+    L10nKey.CLAUDE_AUTH_REJECTED: "Serwer odrzucił logowanie Claude Code. Uruchom `claude` i użyj `/login`.",
     L10nKey.COPILOT_PAT_HELP: "GitHub Copilot loguje się przez GitHub device flow i pobiera użycie z API Copilot.",
     L10nKey.COPILOT_DEVICE_FLOW_WAITING: "Kontynuuj w przeglądarce i wpisz ten kod GitHub: %s",
     L10nKey.COPILOT_DEVICE_FLOW_CONNECTED: "GitHub Copilot jest połączony.",
@@ -334,6 +352,13 @@ class Localizer:
             return template % args
         except (TypeError, ValueError):
             return template
+
+    def auth_reason(self, reason: str | None) -> str:
+        """Localize a snapshot's `auth_reason`, falling back to the generic message."""
+        try:
+            return self.text(L10nKey(reason))
+        except ValueError:
+            return self.text(L10nKey.AUTHENTICATION_REQUIRED)
 
     def provider_display_name(self, provider: ProviderID) -> str:
         mapping = {
