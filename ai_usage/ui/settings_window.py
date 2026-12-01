@@ -253,6 +253,15 @@ class SettingsWindow(Gtk.Window):
         claude_reset_cb.connect("toggled", lambda w: self._update_pref("show_claude_reset_notifications", w.get_active()))
         box.pack_start(claude_reset_cb, False, False, 0)
 
+        box.pack_start(Gtk.Separator(), False, False, 4)
+        box.pack_start(Gtk.Label(label=f"<b>{loc.text(L10nKey.SIGN_IN_NOTIFICATIONS_SECTION)}</b>", use_markup=True, xalign=0), False, False, 0)
+
+        claude_auth_cb = Gtk.CheckButton(label=loc.text(L10nKey.NOTIFICATIONS_CLAUDE_AUTH))
+        claude_auth_cb.set_active(prefs.show_claude_auth_notifications)
+        claude_auth_cb.set_tooltip_text(loc.text(L10nKey.NOTIFICATIONS_CLAUDE_AUTH_DESCRIPTION))
+        claude_auth_cb.connect("toggled", lambda w: self._update_pref("show_claude_auth_notifications", w.get_active()))
+        box.pack_start(claude_auth_cb, False, False, 0)
+
         return box
 
     def _build_logs_tab(self) -> Gtk.Widget:
