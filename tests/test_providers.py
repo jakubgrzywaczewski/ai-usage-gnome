@@ -226,3 +226,23 @@ def test_codex_five_hour_window_is_recognized():
 
     assert metrics[UsageMetricKind.CODEX_FIVE_HOUR].remaining_fraction == 0.9
     assert metrics[UsageMetricKind.CODEX_WEEKLY].remaining_fraction == 0.6
+
+
+def test_claude_auth_details_come_from_credentials_without_the_token(tmp_path, monkeypatch):
+    expires_ms = int((datetime.now(timezone.utc) + timedelta(hours=2)).timestamp() * 1000)
+    (tmp_path / ".credentials.json").write_text(json.dumps({"claudeAiOauth": {
+        "accessToken": "secret-token", "expiresAt": expires_ms,
+        "scopes": ["user:profile"], "subscriptionType": "pro",
+    }}))
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path))
+
+    plan, expires_at = ClaudeProvider(_NullLog()).current_auth_details()
+
+    assert plan == "pro"
+    assert expires_at == datetime.fromtimestamp(expires_ms / 1000, tz=timezone.utc)
+    assert "secret-token" not in repr((plan, expires_at))
+
+
+def test_claude_auth_details_empty_when_signed_out(tmp_path, monkeypatch):
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path))
+    assert ClaudeProvider(_NullLog()).current_auth_details() == (None, None)

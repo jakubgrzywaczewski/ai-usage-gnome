@@ -51,3 +51,20 @@ def _just_now(lang: str) -> str:
     if lang == "pl":
         return "przed chwilą"
     return "just now"
+
+
+_CLAUDE_PLAN_NAMES = {"free": "Free", "pro": "Pro", "max": "Max", "team": "Team", "enterprise": "Enterprise"}
+
+
+def format_claude_auth_details(
+    subscription_type: str | None, expires_at_utc: datetime | None, now: datetime, lang: str = "en"
+) -> str | None:
+    """'Plan Pro · token valid until 21:40'; parts without data are left out, None if both are."""
+    parts = []
+    if subscription_type:
+        plan = _CLAUDE_PLAN_NAMES.get(subscription_type.lower(), subscription_type.capitalize())
+        parts.append(f"Plan {plan}")
+    if expires_at_utc:
+        valid_until = "token ważny do" if lang == "pl" else "token valid until"
+        parts.append(f"{valid_until} {format_reset_date(expires_at_utc, now, lang)}")
+    return " · ".join(parts) or None

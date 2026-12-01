@@ -31,6 +31,7 @@ class ClaudeOAuthCredentials:
     expires_at: datetime | None = None
     scopes: list[str] = None
     rate_limit_tier: str | None = None
+    subscription_type: str | None = None
 
     def __post_init__(self):
         if self.scopes is None:
@@ -117,12 +118,14 @@ def _parse_credentials(data: dict) -> ClaudeOAuthCredentials:
     expires_at = datetime.fromtimestamp(expires_at_ms / 1000, tz=timezone.utc) if expires_at_ms else None
     scopes = oauth.get("scopes") or []
     rate_limit_tier = oauth.get("rateLimitTier")
+    subscription_type = oauth.get("subscriptionType") or None
 
     return ClaudeOAuthCredentials(
         access_token=access_token,
         expires_at=expires_at,
         scopes=scopes,
         rate_limit_tier=rate_limit_tier,
+        subscription_type=subscription_type,
     )
 
 
@@ -237,6 +240,14 @@ class ClaudeProvider:
             return None
         except ClaudeAuthError as e:
             return e.reason
+
+    def current_auth_details(self) -> tuple[str | None, datetime | None]:
+        """Plan (`subscriptionType`) and token expiry from valid local credentials; never the token."""
+        try:
+            creds = _load_valid_credentials()
+        except ClaudeAuthError:
+            return None, None
+        return creds.subscription_type, creds.expires_at
 
     def clear_auth(self) -> None:
         pass

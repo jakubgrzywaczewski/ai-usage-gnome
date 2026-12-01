@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-01
+
+### Added
+- Claude: Settings › Accounts shows the plan and when the local Claude Code token expires, e.g.
+  "Plan Pro · token valid until 21:40" (local time, app language). Read from the credentials file;
+  the token itself is never shown.
+
 ## [0.7.0] - 2026-12-01
 
 ### Added
@@ -89,7 +96,8 @@ All notable changes to this project are documented here. The format is based on
 
 - Initial public version: GNOME tray app tracking Claude, Codex, and GitHub Copilot usage.
 
-[Unreleased]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.5.0...v0.5.1
