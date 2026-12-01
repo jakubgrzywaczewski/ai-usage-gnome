@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-01
+
+### Added
+- Claude: usage is also read from the newer `limits[]` field of the usage API, used when the
+  legacy `five_hour` / `seven_day` windows are missing (the legacy fields still win when both
+  are present).
+
 ### Fixed
 - Changing the refresh interval in Settings now takes effect immediately; previously the timer
   kept the old interval until the app was restarted.
@@ -75,7 +82,9 @@ All notable changes to this project are documented here. The format is based on
 
 - Initial public version: GNOME tray app tracking Claude, Codex, and GitHub Copilot usage.
 
-[Unreleased]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.5.1...v0.6.0
+[0.5.1]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.4.2...v0.5.0
 [0.4.2]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.4.0...v0.4.1
