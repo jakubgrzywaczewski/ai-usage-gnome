@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import subprocess
 import threading
+from datetime import datetime, timezone
 from typing import TYPE_CHECKING
 
 import gi
@@ -9,6 +10,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 from gi.repository import Gdk, GLib, Gtk
 
+from ai_usage.domain.formatters import format_claude_auth_details
 from ai_usage.domain.localization import L10nKey
 from ai_usage.domain.models import (
     AppLanguage,
@@ -96,6 +98,11 @@ class SettingsWindow(Gtk.Window):
                     inner.pack_start(btn, False, False, 0)
                 else:
                     inner.pack_start(Gtk.Label(label=loc.text(L10nKey.CLAUDE_CLI_CONNECTED), wrap=True, xalign=0), False, False, 0)
+                    plan, expires_at = self._env.claude_auth_details()
+                    lang = "pl" if self._env.settings.preferences.language == AppLanguage.POLISH else "en"
+                    details = format_claude_auth_details(plan, expires_at, datetime.now(timezone.utc), lang)
+                    if details:
+                        inner.pack_start(Gtk.Label(label=details, wrap=True, xalign=0), False, False, 0)
 
             elif provider == ProviderID.CODEX:
                 if auth_state.value == "signedOut":

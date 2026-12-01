@@ -117,6 +117,10 @@ class AppEnvironment:
             return reason.value if reason else None
         return None
 
+    def claude_auth_details(self) -> tuple[str | None, datetime | None]:
+        """Claude plan and token expiry for Settings (read from the local credentials file)."""
+        return self.claude_provider.current_auth_details()
+
     def clear_auth(self, provider: ProviderID):
         if provider == ProviderID.COPILOT:
             self.copilot_provider.clear_auth()
