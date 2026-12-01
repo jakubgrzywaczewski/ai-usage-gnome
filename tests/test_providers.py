@@ -56,6 +56,70 @@ def test_claude_captured_payload_2026_11_28():
     assert metrics[UsageMetricKind.CLAUDE_WEEKLY].remaining_fraction == pytest.approx(0.99)
 
 
+def _captured_payload():
+    return json.loads((FIXTURES / "claude_usage_2026-11-28.json").read_text())
+
+
+def _without_legacy_windows(data):
+    for key in ("five_hour", "seven_day", "seven_day_oauth_apps"):
+        data[key] = None
+    return data
+
+
+def test_claude_limits_only_payload_matches_legacy_values():
+    legacy = _by_kind(_parse_usage_metrics(_captured_payload(), NOW))
+    limits_only = _by_kind(_parse_usage_metrics(_without_legacy_windows(_captured_payload()), NOW))
+
+    for kind in (UsageMetricKind.CLAUDE_FIVE_HOUR, UsageMetricKind.CLAUDE_WEEKLY):
+        assert limits_only[kind].remaining_fraction == pytest.approx(legacy[kind].remaining_fraction)
+        assert limits_only[kind].reset_at_utc == legacy[kind].reset_at_utc
+        assert limits_only[kind].detail_text == legacy[kind].detail_text
+
+
+def test_claude_legacy_wins_when_sources_disagree():
+    data = _captured_payload()
+    data["limits"][0]["percent"] = 50
+    data["limits"][1]["percent"] = 80
+    metrics = _by_kind(_parse_usage_metrics(data, NOW))
+
+    assert metrics[UsageMetricKind.CLAUDE_FIVE_HOUR].remaining_fraction == pytest.approx(0.96)
+    assert metrics[UsageMetricKind.CLAUDE_WEEKLY].remaining_fraction == pytest.approx(0.99)
+
+
+def test_claude_payload_without_either_source_has_no_fraction():
+    data = _without_legacy_windows(_captured_payload())
+    data["limits"] = []
+    metrics = _parse_usage_metrics(data, NOW)
+
+    assert [m.remaining_fraction for m in metrics] == [None, None]
+
+
+def test_claude_falls_back_per_metric():
+    # Weekly legacy window missing, five-hour present: each metric picks its own source.
+    data = _captured_payload()
+    data["seven_day"] = None
+    data["five_hour"]["utilization"] = 10.0
+    metrics = _by_kind(_parse_usage_metrics(data, NOW))
+
+    assert metrics[UsageMetricKind.CLAUDE_FIVE_HOUR].remaining_fraction == pytest.approx(0.90)
+    assert metrics[UsageMetricKind.CLAUDE_WEEKLY].remaining_fraction == pytest.approx(0.99)
+
+
+def test_claude_limits_ignore_scoped_and_unknown_kinds():
+    data = {
+        "limits": [
+            {"kind": "weekly_opus", "percent": 90, "scope": None},
+            {"kind": "weekly_all", "percent": 70, "scope": {"model": "opus"}},
+            {"kind": "weekly_all", "percent": 20, "scope": None, "resets_at": "2026-12-01T22:00:00+00:00"},
+            "not-a-dict",
+        ]
+    }
+    metrics = _by_kind(_parse_usage_metrics(data, NOW))
+
+    assert metrics[UsageMetricKind.CLAUDE_WEEKLY].remaining_fraction == pytest.approx(0.80)
+    assert metrics[UsageMetricKind.CLAUDE_FIVE_HOUR].remaining_fraction is None
+
+
 @pytest.mark.parametrize("utilization", range(101))
 def test_claude_detail_text_rounds_instead_of_truncating(utilization):
     data = {"five_hour": {"utilization": float(utilization)}}

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import enum
 import json
+import logging
 import os
 from dataclasses import dataclass
 from datetime import datetime, timezone
@@ -136,6 +137,48 @@ def _parse_reset_date(s: str | None) -> datetime | None:
     return None
 
 
+logger = logging.getLogger(__name__)
+
+# `limits[]` entries (unscoped) that map onto the metrics we show.
+_LIMIT_KINDS = {
+    "session": UsageMetricKind.CLAUDE_FIVE_HOUR,
+    "weekly_all": UsageMetricKind.CLAUDE_WEEKLY,
+}
+_logged_unknown_limit_kinds: set[str] = set()
+
+
+def _legacy_window(data: dict, kind: UsageMetricKind) -> dict | None:
+    if kind is UsageMetricKind.CLAUDE_FIVE_HOUR:
+        window = data.get("five_hour")
+    else:
+        window = data.get("seven_day") or data.get("seven_day_oauth_apps")
+    return window if isinstance(window, dict) else None
+
+
+def _limits_windows(data: dict) -> dict[UsageMetricKind, dict]:
+    """Map unscoped `limits[]` entries to legacy-shaped windows ({utilization, resets_at})."""
+    limits = data.get("limits")
+    if not isinstance(limits, list):
+        return {}
+
+    windows: dict[UsageMetricKind, dict] = {}
+    for entry in limits:
+        if not isinstance(entry, dict):
+            continue
+        kind = str(entry.get("kind"))
+        metric_kind = _LIMIT_KINDS.get(kind)
+        if metric_kind is None:
+            if kind not in _logged_unknown_limit_kinds:
+                _logged_unknown_limit_kinds.add(kind)
+                logger.debug("Ignoring unknown Claude limit kind: %s", kind)
+            continue
+        if entry.get("scope") is not None or metric_kind in windows:
+            continue
+        # `percent` uses the same 0..100 scale as the legacy `utilization`.
+        windows[metric_kind] = {"utilization": entry.get("percent"), "resets_at": entry.get("resets_at")}
+    return windows
+
+
 def _parse_usage_metrics(data: dict, now: datetime) -> list[UsageMetric]:
     def _metric(kind: UsageMetricKind, window: dict | None) -> UsageMetric:
         if window is None:
@@ -160,11 +203,22 @@ def _parse_usage_metrics(data: dict, now: datetime) -> list[UsageMetric]:
             detail_text=f"{round(remaining * 100)}% remaining" if remaining is not None else None,
         )
 
-    weekly_window = data.get("seven_day") or data.get("seven_day_oauth_apps")
-    return [
-        _metric(UsageMetricKind.CLAUDE_FIVE_HOUR, data.get("five_hour")),
-        _metric(UsageMetricKind.CLAUDE_WEEKLY, weekly_window),
-    ]
+    # Legacy fields stay primary; `limits[]` fills in when a legacy window has no utilization.
+    fallback = _limits_windows(data)
+    metrics: list[UsageMetric] = []
+    sources: list[str] = []
+    for kind in (UsageMetricKind.CLAUDE_FIVE_HOUR, UsageMetricKind.CLAUDE_WEEKLY):
+        legacy = _legacy_window(data, kind)
+        if legacy is not None and legacy.get("utilization") is not None:
+            window, source = legacy, "legacy"
+        elif kind in fallback:
+            window, source = fallback[kind], "limits"
+        else:
+            window, source = legacy, "none"
+        metrics.append(_metric(kind, window))
+        sources.append(f"{kind.value}={source}")
+    logger.debug("Claude usage source: %s", ", ".join(sources))
+    return metrics
 
 
 class ClaudeProvider:

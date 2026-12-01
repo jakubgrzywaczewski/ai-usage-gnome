@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+- Claude: usage is also read from the newer `limits[]` field of the usage API, used when the
+  legacy `five_hour` / `seven_day` windows are missing (the legacy fields still win when both
+  are present).
+
 ### Fixed
 - Changing the refresh interval in Settings now takes effect immediately; previously the timer
   kept the old interval until the app was restarted.
