@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Status | **Approved** (2026-11-28) — Part A implemented in `0.5.1`; Part B in progress (B1 done) |
+| Status | **Approved** (2026-11-28) — Part A implemented in `0.5.1`; Part B in progress (B1 `0.6.0`, B2 `0.7.0` done) |
 | Created | 2026-11-28 |
 | Scope | `ai_usage/providers/claude_provider.py`, Claude-related UI, localization, tests |
 | Target releases | Part A → `0.5.1` (patch); Part B → one minor release per feature (B1 `0.6.0`, B2 `0.7.0`, B3 `0.8.0`) |

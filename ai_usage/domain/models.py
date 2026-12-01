@@ -255,6 +255,7 @@ class DisplayPreferences:
     show_behind_notifications: bool = True
     show_codex_reset_notifications: bool = True
     show_claude_reset_notifications: bool = True
+    show_claude_auth_notifications: bool = True
     show_codex_spark_usage: bool = False
     refresh_interval_minutes: int = 5
     language: AppLanguage = AppLanguage.ENGLISH_US
@@ -288,6 +289,7 @@ class DisplayPreferences:
             "show_behind_notifications": self.show_behind_notifications,
             "show_codex_reset_notifications": self.show_codex_reset_notifications,
             "show_claude_reset_notifications": self.show_claude_reset_notifications,
+            "show_claude_auth_notifications": self.show_claude_auth_notifications,
             "show_codex_spark_usage": self.show_codex_spark_usage,
             "refresh_interval_minutes": self.refresh_interval_minutes,
             "language": self.language.value,
@@ -304,6 +306,7 @@ class DisplayPreferences:
             show_behind_notifications=d.get("show_behind_notifications", True),
             show_codex_reset_notifications=d.get("show_codex_reset_notifications", True),
             show_claude_reset_notifications=d.get("show_claude_reset_notifications", True),
+            show_claude_auth_notifications=d.get("show_claude_auth_notifications", True),
             show_codex_spark_usage=d.get("show_codex_spark_usage", False),
             refresh_interval_minutes=d.get("refresh_interval_minutes", 5),
             language=AppLanguage(d.get("language", "englishUS")),

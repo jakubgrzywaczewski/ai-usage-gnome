@@ -33,6 +33,7 @@ class L10nKey(str, enum.Enum):
     NOTIFICATIONS_SECTION = "notificationsSection"
     USAGE_NOTIFICATIONS_SECTION = "usageNotificationsSection"
     EARLY_RESET_NOTIFICATIONS_SECTION = "earlyResetNotificationsSection"
+    SIGN_IN_NOTIFICATIONS_SECTION = "signInNotificationsSection"
     LANGUAGE = "language"
     REFRESH_INTERVAL = "refreshInterval"
     CODEX_MENU_BAR_METRIC = "codexMenuBarMetric"
@@ -97,11 +98,14 @@ class L10nKey(str, enum.Enum):
     NOTIFICATIONS_BEHIND_DESCRIPTION = "notificationsBehindDescription"
     NOTIFICATIONS_CODEX_RESET_DESCRIPTION = "notificationsCodexResetDescription"
     NOTIFICATIONS_CLAUDE_RESET_DESCRIPTION = "notificationsClaudeResetDescription"
+    NOTIFICATIONS_CLAUDE_AUTH = "notificationsClaudeAuth"
+    NOTIFICATIONS_CLAUDE_AUTH_DESCRIPTION = "notificationsClaudeAuthDescription"
     NOTIFICATION_TITLE_AHEAD_FORMAT = "notificationTitleAheadFormat"
     NOTIFICATION_TITLE_BEHIND_FORMAT = "notificationTitleBehindFormat"
     NOTIFICATION_BODY_SCHEDULE_FORMAT = "notificationBodyScheduleFormat"
     NOTIFICATION_TITLE_CODEX_RESET = "notificationTitleCodexReset"
     NOTIFICATION_TITLE_CLAUDE_RESET = "notificationTitleClaudeReset"
+    NOTIFICATION_TITLE_CLAUDE_AUTH = "notificationTitleClaudeAuth"
     NOTIFICATION_BODY_RESET_FORMAT = "notificationBodyResetFormat"
     NOTIFICATION_METRIC_FIVE_HOUR_FORMAT = "notificationMetricFiveHourFormat"
     NOTIFICATION_METRIC_WEEKLY_FORMAT = "notificationMetricWeeklyFormat"
@@ -141,6 +145,7 @@ _ENGLISH: dict[L10nKey, str] = {
     L10nKey.NOTIFICATIONS_SECTION: "Notifications",
     L10nKey.USAGE_NOTIFICATIONS_SECTION: "Usage notifications",
     L10nKey.EARLY_RESET_NOTIFICATIONS_SECTION: "Early reset notifications",
+    L10nKey.SIGN_IN_NOTIFICATIONS_SECTION: "Sign-in notifications",
     L10nKey.LANGUAGE: "Language",
     L10nKey.REFRESH_INTERVAL: "Refresh interval",
     L10nKey.CODEX_MENU_BAR_METRIC: "Codex tray percentage",
@@ -205,11 +210,14 @@ _ENGLISH: dict[L10nKey, str] = {
     L10nKey.NOTIFICATIONS_BEHIND_DESCRIPTION: "Warn when remaining quota is materially higher than expected for the current point in the window.",
     L10nKey.NOTIFICATIONS_CODEX_RESET_DESCRIPTION: "Warn when the Codex 5-hour or weekly window appears to reset earlier than previously observed.",
     L10nKey.NOTIFICATIONS_CLAUDE_RESET_DESCRIPTION: "Warn when the Claude Code 5-hour or weekly window appears to reset earlier than previously observed.",
+    L10nKey.NOTIFICATIONS_CLAUDE_AUTH: "Claude Code sign-in lost",
+    L10nKey.NOTIFICATIONS_CLAUDE_AUTH_DESCRIPTION: "Notify once when Claude Code usage stops loading because its login expired, was removed, or was rejected.",
     L10nKey.NOTIFICATION_TITLE_AHEAD_FORMAT: "Ahead of schedule: %s",
     L10nKey.NOTIFICATION_TITLE_BEHIND_FORMAT: "Behind schedule: %s",
     L10nKey.NOTIFICATION_BODY_SCHEDULE_FORMAT: "Remaining usage is %d%% while the schedule suggests about %d%% should remain.",
     L10nKey.NOTIFICATION_TITLE_CODEX_RESET: "Codex reset detected early",
     L10nKey.NOTIFICATION_TITLE_CLAUDE_RESET: "Claude Code reset detected early",
+    L10nKey.NOTIFICATION_TITLE_CLAUDE_AUTH: "Claude Code needs sign-in",
     L10nKey.NOTIFICATION_BODY_RESET_FORMAT: "%s appears to have reset earlier than expected.",
     L10nKey.NOTIFICATION_METRIC_FIVE_HOUR_FORMAT: "%s 5-hour window",
     L10nKey.NOTIFICATION_METRIC_WEEKLY_FORMAT: "%s weekly window",
@@ -249,6 +257,7 @@ _POLISH: dict[L10nKey, str] = {
     L10nKey.NOTIFICATIONS_SECTION: "Powiadomienia",
     L10nKey.USAGE_NOTIFICATIONS_SECTION: "Powiadomienia o użyciu",
     L10nKey.EARLY_RESET_NOTIFICATIONS_SECTION: "Powiadomienia o wczesnym resecie",
+    L10nKey.SIGN_IN_NOTIFICATIONS_SECTION: "Powiadomienia o logowaniu",
     L10nKey.LANGUAGE: "Język",
     L10nKey.REFRESH_INTERVAL: "Częstotliwość odświeżania",
     L10nKey.CODEX_MENU_BAR_METRIC: "Procent Codex w trayu",
@@ -313,11 +322,14 @@ _POLISH: dict[L10nKey, str] = {
     L10nKey.NOTIFICATIONS_BEHIND_DESCRIPTION: "Ostrzegaj, gdy pozostały limit jest wyraźnie wyższy niż oczekiwany.",
     L10nKey.NOTIFICATIONS_CODEX_RESET_DESCRIPTION: "Ostrzegaj, gdy okno 5-godzinne lub tygodniowe Codex wygląda na zresetowane wcześniej niż poprzednio.",
     L10nKey.NOTIFICATIONS_CLAUDE_RESET_DESCRIPTION: "Ostrzegaj, gdy okno 5-godzinne lub tygodniowe Claude Code wygląda na zresetowane wcześniej niż poprzednio.",
+    L10nKey.NOTIFICATIONS_CLAUDE_AUTH: "Utrata logowania Claude Code",
+    L10nKey.NOTIFICATIONS_CLAUDE_AUTH_DESCRIPTION: "Powiadom jednorazowo, gdy użycie Claude Code przestaje się wczytywać, bo logowanie wygasło, zostało usunięte lub odrzucone.",
     L10nKey.NOTIFICATION_TITLE_AHEAD_FORMAT: "Zużycie powyżej tempa: %s",
     L10nKey.NOTIFICATION_TITLE_BEHIND_FORMAT: "Zużycie poniżej tempa: %s",
     L10nKey.NOTIFICATION_BODY_SCHEDULE_FORMAT: "Pozostałe użycie to %d%%, a harmonogram sugeruje około %d%%.",
     L10nKey.NOTIFICATION_TITLE_CODEX_RESET: "Wykryto wcześniejszy reset Codex",
     L10nKey.NOTIFICATION_TITLE_CLAUDE_RESET: "Wykryto wcześniejszy reset Claude Code",
+    L10nKey.NOTIFICATION_TITLE_CLAUDE_AUTH: "Claude Code wymaga zalogowania",
     L10nKey.NOTIFICATION_BODY_RESET_FORMAT: "%s wygląda na zresetowane wcześniej niż oczekiwano.",
     L10nKey.NOTIFICATION_METRIC_FIVE_HOUR_FORMAT: "5-godzinne okno %s",
     L10nKey.NOTIFICATION_METRIC_WEEKLY_FORMAT: "Tygodniowe okno %s",

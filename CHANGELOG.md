@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-01
+
+### Added
+- Claude: a desktop notification ("Claude Code needs sign-in", with the reason) when Claude usage
+  stops loading because the login expired, was removed or was rejected. It fires once per loss and
+  only after Claude had loaded successfully; toggle it in Settings › Notifications (on by default).
+
 ## [0.6.0] - 2026-12-01
 
 ### Added
@@ -82,7 +89,8 @@ All notable changes to this project are documented here. The format is based on
 
 - Initial public version: GNOME tray app tracking Claude, Codex, and GitHub Copilot usage.
 
-[Unreleased]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.4.2...v0.5.0

@@ -6,6 +6,7 @@ from datetime import datetime
 from ai_usage.domain.localization import L10nKey, Localizer
 from ai_usage.domain.models import (
     DisplayPreferences,
+    ProviderFetchState,
     ProviderID,
     ProviderSnapshot,
     UsageAlertDirection,
@@ -15,6 +16,11 @@ from ai_usage.domain.schedule_evaluator import ScheduleEvaluator
 from ai_usage.services.usage_store import UsageStore
 
 logger = logging.getLogger(__name__)
+
+# Stored with the reset markers: present once Claude has loaded successfully since the last
+# "sign-in lost" notification. It arms that notification, so it fires once per loss and never
+# for someone who has not signed in to Claude Code at all.
+CLAUDE_AUTH_OK_MARKER = "claudeAuthOk"
 
 try:
     import gi
@@ -114,8 +120,33 @@ class NotificationService:
                 reset_markers, localizer, now,
             )
 
+        self._process_claude_auth(new_snapshots, preferences, reset_markers, localizer)
+
         self._usage_store.save_alert_states(alert_states)
         self._usage_store.save_reset_markers(reset_markers)
+
+    def _process_claude_auth(
+        self,
+        new_snapshots: dict[ProviderID, ProviderSnapshot],
+        preferences: DisplayPreferences,
+        markers: set[str],
+        localizer: Localizer,
+    ) -> None:
+        snapshot = new_snapshots.get(ProviderID.CLAUDE)
+        if snapshot is None:
+            return
+        if snapshot.fetch_state == ProviderFetchState.OK:
+            markers.add(CLAUDE_AUTH_OK_MARKER)
+        elif snapshot.fetch_state == ProviderFetchState.MISSING_AUTH and CLAUDE_AUTH_OK_MARKER in markers:
+            # Disarm even when the preference is off, so enabling it later doesn't
+            # announce an old loss.
+            markers.discard(CLAUDE_AUTH_OK_MARKER)
+            if preferences.show_claude_auth_notifications:
+                self._send(
+                    localizer.text(L10nKey.NOTIFICATION_TITLE_CLAUDE_AUTH),
+                    localizer.auth_reason(snapshot.auth_reason),
+                )
+        # FAILED (network etc.) says nothing about auth: keep the current state.
 
     def _process_early_reset(
         self,
