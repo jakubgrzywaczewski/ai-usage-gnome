@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import json
 import logging
 import os
@@ -32,7 +33,10 @@ class SettingsStore:
 
     @property
     def preferences(self) -> DisplayPreferences:
-        return self._preferences
+        # Callers edit the preferences and assign them back. Returning a copy
+        # keeps the previous value intact for change callbacks (notably the
+        # refresh timer rescheduler, which compares old and new intervals).
+        return copy.deepcopy(self._preferences)
 
     @preferences.setter
     def preferences(self, value: DisplayPreferences) -> None:

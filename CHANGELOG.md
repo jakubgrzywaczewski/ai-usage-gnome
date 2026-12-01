@@ -6,6 +6,10 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+- Changing the refresh interval in Settings now takes effect immediately; previously the timer
+  kept the old interval until the app was restarted.
+
 ## [0.5.1] - 2026-11-28
 
 ### Fixed
