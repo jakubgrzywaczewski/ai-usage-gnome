@@ -5,7 +5,7 @@
 | Status | **Approved** (2026-11-28) — Part A implemented in `0.5.1`; Part B in progress (B1 done) |
 | Created | 2026-11-28 |
 | Scope | `ai_usage/providers/claude_provider.py`, Claude-related UI, localization, tests |
-| Target releases | Part A → `0.5.1` (patch), Part B → `0.6.0` (minor) |
+| Target releases | Part A → `0.5.1` (patch); Part B → one minor release per feature (B1 `0.6.0`, B2 `0.7.0`, B3 `0.8.0`) |
 
 ## 1. Context
 
@@ -122,9 +122,10 @@ a test that parses it, per CONTRIBUTING ("add a test with a captured payload").
 
 ---
 
-## 4. Part B — features (`0.6.0`)
+## 4. Part B — features
 
-One PR per feature, in this order.
+One PR per feature, in this order. Each PR is its own release: the CHANGELOG entry goes straight
+into a versioned section (not `[Unreleased]`) and the version is bumped in the same PR.
 
 ### B1. Read `limits[]` (fallback, then primary)
 
@@ -187,7 +188,7 @@ enabled payload to test against.
 | B1 | `limits[]` parser | `claude_provider.py` | fixtures ×3 |
 | B2 | Auth-lost notification + pref | `notification_service.py`, `models.py`, `settings_window.py`, `localization.py` | new test |
 | B3 | Token/plan line | `claude_provider.py`, `formatters.py`, `settings_window.py`, `localization.py` | `test_formatters.py` |
-| — | CHANGELOG, bump `0.6.0` | | |
+| — | Per feature: CHANGELOG version section + version bump | `CHANGELOG.md`, `__init__.py`, `setup.py` | `test_package_version_matches_setup` |
 
 Every step: `pytest` + `ruff check .` green; branch off `main`, one PR per part/feature.
 
