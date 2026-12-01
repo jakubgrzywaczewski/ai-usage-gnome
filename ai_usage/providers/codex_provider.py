@@ -307,7 +307,7 @@ def _clean(value: Any) -> str | None:
 
 
 def _number(value: Any) -> float | None:
-    if isinstance(value, (int, float)):
+    if isinstance(value, int | float):
         return float(value)
     if isinstance(value, str):
         try:

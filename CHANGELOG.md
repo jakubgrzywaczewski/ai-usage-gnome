@@ -6,6 +6,19 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Added
+- Preview Windows frontend based on PySide6 with a notification-area icon, usage panel,
+  settings, GitHub Copilot device flow, and desktop notifications.
+- Windows Credential Manager storage for GitHub Copilot credentials.
+- Windows CI coverage while retaining the existing GNOME frontend.
+- Initial Rust/Tauri rewrite scaffold with a lazy-created usage window, native tray menu,
+  strict TypeScript frontend, domain models, tests, and Windows CI checks.
+- Cross-platform rewrite architecture and migration constraints in `docs/architecture.md`.
+
+### Changed
+- Use platform-native configuration directories and separate the application controller from GTK
+  and GLib.
+
 ## [0.5.1] - 2026-11-28
 
 ### Fixed

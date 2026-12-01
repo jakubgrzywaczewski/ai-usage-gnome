@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from datetime import datetime
 
 from ai_usage.domain.localization import L10nKey, Localizer
@@ -16,37 +17,28 @@ from ai_usage.services.usage_store import UsageStore
 
 logger = logging.getLogger(__name__)
 
-try:
-    import gi
-    gi.require_version("Notify", "0.7")
-    from gi.repository import Notify as _Notify
-    _HAS_NOTIFY = True
-except (ImportError, ValueError):
-    _HAS_NOTIFY = False
-
-
 class NotificationService:
-    def __init__(self, usage_store: UsageStore):
+    def __init__(
+        self,
+        usage_store: UsageStore,
+        sender: Callable[[str, str], None] | None = None,
+    ):
         self._usage_store = usage_store
         self._evaluator = ScheduleEvaluator()
-        self._initialized = False
-        if _HAS_NOTIFY:
-            try:
-                _Notify.init("AI Usage")
-                self._initialized = True
-            except Exception as e:
-                logger.warning("Could not initialize libnotify: %s", e)
+        self._sender = sender
+
+    def set_sender(self, sender: Callable[[str, str], None] | None) -> None:
+        self._sender = sender
 
     @property
     def notifications_available(self) -> bool:
-        return _HAS_NOTIFY and self._initialized
+        return self._sender is not None
 
     def _send(self, title: str, body: str) -> None:
-        if not self._initialized:
+        if self._sender is None:
             return
         try:
-            n = _Notify.Notification.new(title, body, "dialog-information")
-            n.show()
+            self._sender(title, body)
         except Exception as e:
             logger.warning("Failed to send notification: %s", e)
 

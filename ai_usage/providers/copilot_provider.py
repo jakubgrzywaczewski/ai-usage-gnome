@@ -34,7 +34,7 @@ def _next_reset(now: datetime) -> datetime:
 
 
 def _number(value: Any) -> float | None:
-    if isinstance(value, (int, float)):
+    if isinstance(value, int | float):
         return float(value)
     if isinstance(value, str):
         try:
@@ -67,7 +67,7 @@ def _find_number(payload: Any, candidate_keys: list[str]) -> float | None:
 def _normalized_string(value: Any) -> str:
     if isinstance(value, str):
         return value
-    if isinstance(value, (int, float)):
+    if isinstance(value, int | float):
         return str(value)
     return ""
 

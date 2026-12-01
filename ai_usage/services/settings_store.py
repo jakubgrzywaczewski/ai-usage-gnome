@@ -1,26 +1,21 @@
 from __future__ import annotations
 
+import copy
 import json
 import logging
-import os
 from collections.abc import Callable
 from pathlib import Path
 
 from ai_usage.domain.localization import Localizer
 from ai_usage.domain.models import DisplayPreferences
+from ai_usage.services.paths import config_dir
 
 logger = logging.getLogger(__name__)
 
 
 def _config_dir() -> Path:
-    xdg = os.environ.get("XDG_CONFIG_HOME")
-    if xdg:
-        base = Path(xdg)
-    else:
-        base = Path.home() / ".config"
-    d = base / "ai-usage"
-    d.mkdir(parents=True, exist_ok=True)
-    return d
+    """Compatibility wrapper retained for stores using the original helper."""
+    return config_dir()
 
 
 class SettingsStore:
@@ -32,7 +27,10 @@ class SettingsStore:
 
     @property
     def preferences(self) -> DisplayPreferences:
-        return self._preferences
+        # Callers edit preferences before assigning them back. Returning a copy
+        # preserves the previous value for change callbacks (notably the
+        # refresh timer rescheduler).
+        return copy.deepcopy(self._preferences)
 
     @preferences.setter
     def preferences(self, value: DisplayPreferences) -> None:
