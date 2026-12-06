@@ -7,7 +7,8 @@ All notable changes to this project are documented here. The format is based on
 ## [Unreleased]
 
 ### Added
-- Dependabot: weekly grouped updates for Python dependencies and GitHub Actions.
+- Dependabot: weekly grouped updates for Python dependencies and GitHub Actions. Python minimums
+  are raised only when an update requires it.
 
 ## [0.8.0] - 2026-12-01
 
