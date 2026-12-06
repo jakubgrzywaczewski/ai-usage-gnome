@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-06
+
 ### Fixed
 - A provider hidden from both the tray and the panel is no longer fetched on every refresh. It
   keeps its last snapshot and is refreshed again as soon as it is shown. This also stops the
@@ -15,6 +17,12 @@ All notable changes to this project are documented here. The format is based on
 - Dependabot: weekly grouped updates for Python dependencies and GitHub Actions. Python minimums
   are raised only when an update requires it.
 - CI runs the tests on Python 3.13 and 3.14 as well (3.10–3.14).
+- CI scans every tracked file for hidden Unicode (tag characters, bidi overrides, zero-width
+  marks) with `apm audit` and blocks merges on critical findings.
+
+### Changed
+- README: install into a venv created with `--system-site-packages`, which works on systems where
+  pip refuses system-wide installs (PEP 668).
 
 ## [0.8.0] - 2026-12-01
 
@@ -106,7 +114,8 @@ All notable changes to this project are documented here. The format is based on
 
 - Initial public version: GNOME tray app tracking Claude, Codex, and GitHub Copilot usage.
 
-[Unreleased]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/jakubgrzywaczewski/ai-usage-gnome/compare/v0.5.1...v0.6.0
