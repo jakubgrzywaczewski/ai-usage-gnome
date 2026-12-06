@@ -9,6 +9,7 @@ All notable changes to this project are documented here. The format is based on
 ### Added
 - Dependabot: weekly grouped updates for Python dependencies and GitHub Actions. Python minimums
   are raised only when an update requires it.
+- CI runs the tests on Python 3.13 and 3.14 as well (3.10–3.14).
 
 ## [0.8.0] - 2026-12-01
 
