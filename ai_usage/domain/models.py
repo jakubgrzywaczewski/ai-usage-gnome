@@ -278,8 +278,17 @@ class DisplayPreferences:
     def visible_panel_providers(self, value: set[ProviderID]):
         self.hidden_panel_providers = {p for p in ProviderID if p not in value}
 
+    @property
+    def refreshed_providers(self) -> set[ProviderID]:
+        """Providers shown in the tray or the panel; one hidden from both is not fetched."""
+        return self.visible_providers | self.visible_panel_providers
+
     def should_reschedule_refresh(self, previous: DisplayPreferences) -> bool:
         return self.refresh_interval_minutes != previous.refresh_interval_minutes
+
+    def should_refresh_now(self, previous: DisplayPreferences) -> bool:
+        """True when a provider that was hidden everywhere became visible again."""
+        return bool(self.refreshed_providers - previous.refreshed_providers)
 
     def to_dict(self) -> dict:
         return {

@@ -138,13 +138,15 @@ class AppEnvironment:
     def _do_refresh(self):
         self.is_refreshing = True
         now = datetime.now(timezone.utc)
-        self.log_store.append(category="refresh", message=f"Refresh started for {len(self._providers)} providers.")
+        active = self.settings.preferences.refreshed_providers
+        providers = [p for p in self._providers if p.id in active]
+        self.log_store.append(category="refresh", message=f"Refresh started for {len(providers)} providers.")
 
         previous_snapshots = dict(self.snapshots)
         updated: dict[ProviderID, ProviderSnapshot] = {}
         errors: list[str] = []
 
-        for provider in self._providers:
+        for provider in providers:
             snapshot = provider.refresh(now)
             updated[snapshot.provider] = snapshot
             level = "error" if snapshot.fetch_state == ProviderFetchState.FAILED else "info"
@@ -156,7 +158,8 @@ class AppEnvironment:
             if snapshot.error_description and snapshot.fetch_state == ProviderFetchState.FAILED:
                 errors.append(f"{snapshot.provider.value.capitalize()}: {snapshot.error_description}")
 
-        self.snapshots = updated
+        # Providers hidden everywhere keep their last snapshot until they are shown again.
+        self.snapshots = {**previous_snapshots, **updated}
         self.last_refresh_at_utc = now
         self.last_refresh_error = "\n".join(errors) if errors else None
 
@@ -165,7 +168,7 @@ class AppEnvironment:
         else:
             self.log_store.append(category="refresh", message="Refresh completed successfully.")
 
-        self.usage_store.save_snapshots(updated)
+        self.usage_store.save_snapshots(self.snapshots)
         self.notification_service.process_refresh(previous_snapshots, updated, self.settings.preferences, now)
 
         self.is_refreshing = False
@@ -199,6 +202,8 @@ class AppEnvironment:
                 GLib.source_remove(self._refresh_timer_id)
             interval_seconds = new.refresh_interval_minutes * 60
             self._refresh_timer_id = GLib.timeout_add_seconds(interval_seconds, self._on_refresh_timer)
+        if new.should_refresh_now(old):
+            self.trigger_refresh()
         self._notify_ui()
 
     @property
