@@ -2,7 +2,7 @@ from setuptools import find_packages, setup
 
 setup(
     name="ai-usage",
-    version="0.8.0",
+    version="0.8.1",
     description="GNOME tray app for tracking Claude, Codex, and GitHub Copilot usage limits",
     author="jakubgrzywaczewski",
     url="https://github.com/jakubgrzywaczewski/ai-usage-gnome",
