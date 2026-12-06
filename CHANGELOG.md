@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format is based on
 
 ## [Unreleased]
 
+### Fixed
+- A provider hidden from both the tray and the panel is no longer fetched on every refresh. It
+  keeps its last snapshot and is refreshed again as soon as it is shown. This also stops the
+  "no GitHub OAuth token configured" warning from filling the log when Copilot is hidden.
+
 ### Added
 - Dependabot: weekly grouped updates for Python dependencies and GitHub Actions. Python minimums
   are raised only when an update requires it.
