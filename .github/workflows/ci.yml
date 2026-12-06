@@ -47,6 +47,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Install APM
+        env:
+          # Anonymous release lookups share the runner IP's rate limit.
+          GITHUB_TOKEN: ${{ github.token }}
         run: curl -sSL https://aka.ms/apm-unix | APM_INSTALL_DIR="$HOME/.local/bin" sh
       - name: Scan tracked files for hidden Unicode
         run: |
