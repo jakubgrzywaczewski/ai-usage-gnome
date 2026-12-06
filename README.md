@@ -38,9 +38,24 @@ sudo apt install gir1.2-appindicator3-0.1 gir1.2-notify-0.7 \
 
 ## Install
 
+Ubuntu 23.04 and newer refuse `pip install` into the system Python
+(`error: externally-managed-environment`, PEP 668). Install the app into its own
+virtual environment that can see the system PyGObject and pycairo:
+
 ```bash
-pip install -e .
+sudo apt install python3-venv
+python3 -m venv --system-site-packages ~/.local/share/ai-usage/venv
+~/.local/share/ai-usage/venv/bin/pip install .
+mkdir -p ~/.local/bin
+ln -sf ~/.local/share/ai-usage/venv/bin/ai-usage ~/.local/bin/ai-usage
 ```
+
+Keep `--system-site-packages`: without it pip tries to build PyGObject and pycairo
+from source, which needs a compiler and the GTK development headers. If
+`~/.local/bin` did not exist before, log out and back in so it is on your `PATH`.
+
+To update after `git pull`, run the `pip install .` line again. For development
+from a checkout, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Run
 
