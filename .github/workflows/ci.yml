@@ -38,3 +38,24 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install --upgrade pip ruff
       - run: ruff check .
+
+  hidden-unicode:
+    # Invisible Unicode (tag characters, bidi overrides, zero-width marks) can
+    # hide instructions from reviewers while AI agents still read them. APM's
+    # content scanner fails on critical findings; it takes one file per call.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install APM
+        run: curl -sSL https://aka.ms/apm-unix | APM_INSTALL_DIR="$HOME/.local/bin" sh
+      - name: Scan tracked files for hidden Unicode
+        run: |
+          status=0
+          while IFS= read -r -d '' file; do
+            if ! out=$("$HOME/.local/bin/apm" audit --file "$file" 2>&1); then
+              echo "::error file=$file::hidden Unicode found"
+              echo "$out"
+              status=1
+            fi
+          done < <(git ls-files -z -- ':!*.png' ':!*.jpg' ':!*.ico')
+          exit $status
